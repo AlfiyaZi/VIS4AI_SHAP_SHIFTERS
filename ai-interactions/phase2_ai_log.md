@@ -1,10 +1,12 @@
 # Phase II – AI interaction log
 
-Phase II roles: **Pair A human-only** (Julian Bakan, Ahmad Hasan), **Pair B AI-aided** (Alfiia Ziganshina, Aqeel Jajja).
+Phase II roles: **Pair A human-only** (Julian Bakan, Ahmad Hasan), **Pair B AI-aided** (Alfiia Ziganshina; Aqeel Jajja dropped out and did not take part in Phase II).
 
 ## Pair B (AI-aided): Model B and Model A explained from the inside
 
 **Tool:** Claude Code (Claude Opus), used as a collaborator for planning, code, figures and text. Branch `feature/phase2-pair-b-ai-aided`. All numbers in the notebook come from executed code; captions were checked against the printed outputs.
+
+**Design ownership:** all design decisions in Pair B (questions, which techniques and views to keep, what goes into the notebooks and the dashboard) were made by Alfiia Ziganshina. The AI proposed options and implemented them; the tables below show what was accepted, refined or rejected.
 
 ### Important prompts
 
@@ -19,6 +21,7 @@ Phase II roles: **Pair A human-only** (Julian Bakan, Ahmad Hasan), **Pair B AI-a
 | P7 | "Go deeper inside the model; show we train the model to see changes." | Fine-tuned a copy on the next pathway (patient split 80/20) and measured the Model B quantities at 11 checkpoints; UMAP per checkpoint. |
 | P8 | "Do the model A too." | Applied the same techniques to Model A (reproduction, exact per-field decomposition, variance share, the same Shapley game on the same 300 pairs, ICE/PDP on the same 300 stays, UMAP of the same 6,000 stays), added trained classifiers as a reference for how much outcome signal exists, and wrote the A vs B comparison notebook. |
 | P9 | "Maybe train more, I have 1–3 hours." / "Restart with full balancing." | Proposed a second fine-tuning run (2 epochs, faster head). After 450 steps the head was still at chance; the AI traced it to the weak class weights (1/√frequency), recommended stopping, and restarted with full balancing. Head reached 0.38 macro recall; KNN vote unchanged. |
+| P10 | "Nothing at neuron level, can we add something?" | Added a neuron-level analysis of Model B (step 19): share of each neuron in the similarity, per layer; which neuron encodes which field (η²); ablation of the dominant neurons with neighbours, accuracy and HbA1c fragility re-measured. |
 
 
 ### Suggestions: accepted, refined, rejected
@@ -45,6 +48,7 @@ Phase II roles: **Pair A human-only** (Julian Bakan, Ahmad Hasan), **Pair B AI-a
 | A vs B groups | "Emergency + unknown specialty" defined by admission *type* | **Refined (AI inconsistency)** | Step 5 used admission *source* = Emergency Room; aligned to that definition |
 | Model A Shapley | Same game as Model B, 200 permutations (cheap model) | Accepted | Efficiency error < 3·10⁻⁷; same 300 pairs as Model B, so the costs are directly comparable |
 | Fine-tuning run 2 | First retry changed only epochs and learning rates | **Refined (AI misdiagnosis)** | The head stayed at chance; the real cause was the class weighting. Stopped after 450 steps and restarted with full balancing: head 0.38 (= classifier on the frozen embedding), KNN vote still 0.26. Confirms the corrected reading; fine-tuning adds nothing |
+| Neuron level | Hypothesis: the one dominant neuron (557, 72 % of the random-pair cosine) causes Model B's tiny distances and its fragility | **Tested, rejected by the data** | Removing it (or the top 10, or centring / standardising all neurons) multiplies the distances by 3–200, but keeps 89–97 % of the neighbours, macro recall 0.265 and ~8 replaced neighbours per HbA1c edit. The neuron sets the scale only; fragility comes from the crowding of the field-encoding neurons |
 
 ### Failure patterns observed
 
