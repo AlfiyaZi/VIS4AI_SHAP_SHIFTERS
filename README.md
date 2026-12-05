@@ -4,7 +4,7 @@ Team **SHAP Shifters**, AI and Visualization Lab WS26 (JKU Linz, Visual Data Sci
 
 ## Task and Models
 
-**Task:** Patient-similarity retrieval for clinical-trial cohort matching. Given a diabetes encounter, a $k$-nearest-neighbor model ($k = 10$) returns the most similar patients. A neighbor set is considered clinically congruent when it shares the patient's later complication pathway (*Kidney / Renal*, *Cardiovascular*, *Eye / Neurological*, or *Uncomplicated / Other*).
+**Task:** Patient-similarity retrieval for clinical-trial cohort matching. Given a diabetes encounter, a $k$-nearest-neighbour model ($k = 10$) returns the most similar patients. A neighbour set is considered clinically congruent when it shares the patient's later complication pathway (*Kidney / Renal*, *Cardiovascular*, *Eye / Neurological*, or *Uncomplicated / Other*).
 
 | Model | Representation | Description |
 |---|---|---|
@@ -17,13 +17,12 @@ Team **SHAP Shifters**, AI and Visualization Lab WS26 (JKU Linz, Visual Data Sci
 
 ## Research Questions
 
-**Phase I – How do the models behave?** (Black box closed)
-1. Do retrieved neighbors share the query patient's later complication pathway, and where in patient space does retrieval fail?
-2. Are neighbors chosen by demographic shortcuts (sex, age) rather than clinical state?
-3. How sensitive are neighbors to small clinical vs. demographic edits (counterfactual neighbor flips)?
+Across **Phase I (How do the models behave? — black box closed)** and **Phase II (What did the models learn? — black box open)**, our investigation answers four core questions:
 
-**Phase II – What did the models learn?** (Black box open)
-- To be refined after the midpoint, investigating representations, attention patterns, and latent feature attribution.
+1. **Q1: What Makes Two Patients Similar?** — Which demographic, clinical, and administrative features drive 10-NN similarity in Phase I, and how are stays organized inside Model A (127-D tabular features) and Model B (768-D embeddings) in Phase II?
+2. **Q2: What Happens When We Change The Inputs?** — How do neighbour sets and internal representations shift under controlled edits (`sex_swap`, `age_shift`, `A1C` changes, specialty/payer edits) and token-level attributions?
+3. **Q3: Can We Trust Neighbour Consensus?** — When does 10-NN vote agreement reflect real accuracy, why does consensus fail on rare complication pathways (*Kidney / Renal*, *Eye / Neurological*), and can a linear probe recover that signal?
+4. **Q4: Do Different Neighbours Lead to Different Predictions?** — Why do Model A and Model B share only 22.4% of retrieved neighbours on average while still predicting the same next pathway on most encounters?
 
 ---
 
