@@ -6,8 +6,6 @@ Phase II roles: **Pair A human-only** (Julian Bakan, Ahmad Hasan), **Pair B AI-a
 
 **Tool:** Claude Code (Claude Opus), used as a collaborator for planning, code, figures and text. Branch `feature/phase2-pair-b-ai-aided`. All numbers in the notebook come from executed code; captions were checked against the printed outputs.
 
-> **Draft, to be reviewed by Pair B.** The "Human decision" column must reflect what the pair actually decided.
-
 ### Important prompts
 
 | # | Prompt (Pair B) | What the AI did |
@@ -15,11 +13,12 @@ Phase II roles: **Pair A human-only** (Julian Bakan, Ahmad Hasan), **Pair B AI-a
 | P1 | "Build the solution for Phase II in a feature branch." | Read the course slides (Lab 02, Lab 03, Lectures 03–05) and the repo; found no Phase II material (no embeddings, no model weights). Proposed a plan: one Phase II question per Phase I finding, with techniques from Lectures 04/05. |
 | P2 | "Do Model B first." / "We explained A and B in Phase I; overlap is meant, compare at the end." | Scoped to Model B; chose a field-level Shapley game that also works for Model A, so the final comparison uses the same method. |
 | P3 | "Phase II: visualise how the model works inside, how it classifies." | Added two views: per-layer projection (Lecture 03) and a one-stay walk-through record → tokens → vector → neighbours → vote (explaining by example, Lecture 05). |
-| P4 | "Look at last year's lectures and methods like SHAP and others we can use to see what happens inside the model's layers and how it classifies." | Read 2025 Lectures 04–07 and 2026 Lecture 04; mapped each method (PDP/ICE, LIME, SHAP, saliency, Grad-CAM, examples, prototypes, network dissection) to what was already used; added a classifier per layer, Grad-CAM for text and ICE/PDP. Skipped LIME (overlaps with Shapley). |
+| P4 | "Look at last year's lectures and methods like SHAP and others we can use to see what happens inside the model's layers and how it classifies." | Read Lectures 04–07; mapped each method (PDP/ICE, LIME, SHAP, saliency, Grad-CAM, examples, prototypes, network dissection) to what was already used; added a classifier per layer, Grad-CAM for text and ICE/PDP. Skipped LIME (overlaps with Shapley). |
 | P5 | "Add LIME also, I want to look." | Added LIME for text with template words as features, two targets (vote, similarity) and the lecture's two weaknesses measured (fidelity, stability). |
 | P6 | "Match the colours and style" (of Pair A's Phase I dashboard). | Read Pair A's `data_layer.py` / `figures.py`; moved their palettes and look into one `apply_style()` used by every Phase II figure. |
 | P7 | "Go deeper inside the model; show we train the model to see changes." | Fine-tuned a copy on the next pathway (patient split 80/20) and measured the Model B quantities at 11 checkpoints; UMAP per checkpoint. |
 | P8 | "Do the model A too." | Applied the same techniques to Model A (reproduction, exact per-field decomposition, variance share, the same Shapley game on the same 300 pairs, ICE/PDP on the same 300 stays, UMAP of the same 6,000 stays), added trained classifiers as a reference for how much outcome signal exists, and wrote the A vs B comparison notebook. |
+| P9 | "Maybe train more, I have 1–3 hours." / "Restart with full balancing." | Proposed a second fine-tuning run (2 epochs, faster head). After 450 steps the head was still at chance; the AI traced it to the weak class weights (1/√frequency), recommended stopping, and restarted with full balancing. Head reached 0.38 macro recall; KNN vote unchanged. |
 
 
 ### Suggestions: accepted, refined, rejected
@@ -45,6 +44,7 @@ Phase II roles: **Pair A human-only** (Julian Bakan, Ahmad Hasan), **Pair B AI-a
 | Fine-tuning conclusion | "The 15 fields carry very little information about the next pathway" | **Corrected (AI over-claim)** | Classifiers trained on the outcome reach 0.37–0.39 macro recall (chance 0.25) on Model A's vector and on Model B's frozen embedding; the fine-tuned head stayed at chance because one epoch was not enough. New reading: weak signal, present, lost by the cosine vote |
 | A vs B groups | "Emergency + unknown specialty" defined by admission *type* | **Refined (AI inconsistency)** | Step 5 used admission *source* = Emergency Room; aligned to that definition |
 | Model A Shapley | Same game as Model B, 200 permutations (cheap model) | Accepted | Efficiency error < 3·10⁻⁷; same 300 pairs as Model B, so the costs are directly comparable |
+| Fine-tuning run 2 | First retry changed only epochs and learning rates | **Refined (AI misdiagnosis)** | The head stayed at chance; the real cause was the class weighting. Stopped after 450 steps and restarted with full balancing: head 0.38 (= classifier on the frozen embedding), KNN vote still 0.26. Confirms the corrected reading; fine-tuning adds nothing |
 
 ### Failure patterns observed
 
