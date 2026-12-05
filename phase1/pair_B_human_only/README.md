@@ -5,7 +5,7 @@
 Same problem and data as Pair A (`shared/data/`: 30,248 stays, 16,773 patients), own analysis. No generative AI for analysis, code or visualization design. Black box: inputs and outputs only.
 
 This directory contains Pair B's analytical workspace for Phase I:
-1. **`pairB.ipynb`**: The analysis notebook: overview → per-stay drill-down for RQ3, RQ4 and RQ1 / RQ5.
+1. **`pairB.ipynb`**: The analysis notebook: overview → per-stay drill-down for Q1–Q4 (the notebook headings use the earlier numbering RQ1–RQ5, mapped in the table below).
 2. **`scripts/`**: Exploration scripts and the shared loader `common.py`.
 3. **`figures/`**: The key figures used in the midpoint video.
 
