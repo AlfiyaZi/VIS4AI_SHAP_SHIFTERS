@@ -22,6 +22,7 @@ Phase II roles: **Pair A human-only** (Julian Bakan, Ahmad Hasan), **Pair B AI-a
 | P8 | "Do the model A too." | Applied the same techniques to Model A (reproduction, exact per-field decomposition, variance share, the same Shapley game on the same 300 pairs, ICE/PDP on the same 300 stays, UMAP of the same 6,000 stays), added trained classifiers as a reference for how much outcome signal exists, and wrote the A vs B comparison notebook. |
 | P9 | "Maybe train more, I have 1–3 hours." / "Restart with full balancing." | Proposed a second fine-tuning run (2 epochs, faster head). After 450 steps the head was still at chance; the AI traced it to the weak class weights (1/√frequency), recommended stopping, and restarted with full balancing. Head reached 0.38 macro recall; KNN vote unchanged. |
 | P10 | "Nothing at neuron level, can we add something?" | Added a neuron-level analysis of Model B (step 19): share of each neuron in the similarity, per layer; which neuron encodes which field (η²); ablation of the dominant neurons with neighbours, accuracy and HbA1c fragility re-measured. |
+| P11 | "How to make Model B show patients by clinical state?" / "Run it, just to confirm the hypothesis." | Proposed five ways to steer Model B; ran the two cheapest without retraining (step 20): linear erasure of the admission fields and pooling over clinical tokens only. |
 
 
 ### Suggestions: accepted, refined, rejected
@@ -49,6 +50,7 @@ Phase II roles: **Pair A human-only** (Julian Bakan, Ahmad Hasan), **Pair B AI-a
 | Model A Shapley | Same game as Model B, 200 permutations (cheap model) | Accepted | Efficiency error < 3·10⁻⁷; same 300 pairs as Model B, so the costs are directly comparable |
 | Fine-tuning run 2 | First retry changed only epochs and learning rates | **Refined (AI misdiagnosis)** | The head stayed at chance; the real cause was the class weighting. Stopped after 450 steps and restarted with full balancing: head 0.38 (= classifier on the frozen embedding), KNN vote still 0.26. Confirms the corrected reading; fine-tuning adds nothing |
 | Neuron level | Hypothesis: the one dominant neuron (557, 72 % of the random-pair cosine) causes Model B's tiny distances and its fragility | **Tested, rejected by the data** | Removing it (or the top 10, or centring / standardising all neurons) multiplies the distances by 3–200, but keeps 89–97 % of the neighbours, macro recall 0.265 and ~8 replaced neighbours per HbA1c edit. The neuron sets the scale only; fragility comes from the crowding of the field-encoding neurons |
+| Clinical steering | Hypothesis: Model B matches by admission details because of how it reads the record, so changing the representation should shift matching to the clinical fields | **Confirmed for matching, not for the outcome** | Admission-field lift 0.61 → 0.22 (erased) / 0.44 (clinical pooling); clinical lift 0.25 → 0.34 / 0.33 (age 0.36 → 0.57 / 0.59). Vote macro recall unchanged (0.258 / 0.262 vs 0.265) and HbA1c edits now replace ~10 of 10 neighbours: better clinical matching, same outcome ceiling |
 
 ### Failure patterns observed
 
