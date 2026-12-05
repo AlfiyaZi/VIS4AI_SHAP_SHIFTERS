@@ -35,14 +35,14 @@ def empty(msg: str, height: int = 300) -> go.Figure:
 
 # ---- view 1: the map -----------------------------------------------------------------------
 def map_figure(d: DashboardData, space: str, color_by: str, group: str, row: int | None,
-               whatif: dict | None) -> go.Figure:
+               whatif: dict | None, size: float = 2.5, opacity: float = 0.75) -> go.Figure:
     xy = d.maps[space]
     df = d.df
     mask = d.groups[group]
     fig = go.Figure()
     if group != "all":                                      # context: everything else, faint
         fig.add_trace(go.Scattergl(x=xy[~mask, 0], y=xy[~mask, 1], mode="markers", hoverinfo="skip",
-                                   marker=dict(size=3, color="#E9ECEF"), showlegend=False))
+                                   marker=dict(size=max(1.5, size - 0.5), color="#E9ECEF", opacity=0.6), showlegend=False))
     idx = np.flatnonzero(mask)
     idx = idx[np.random.default_rng(0).permutation(len(idx))]  # random draw order: no class hides another
     hover = ("stay %{customdata[0]}<br>%{customdata[1]}<br>age %{customdata[2]}, %{customdata[3]}"
@@ -51,13 +51,13 @@ def map_figure(d: DashboardData, space: str, color_by: str, group: str, row: int
                    df.admission_source.to_numpy()[idx], df.true_next_pathway.to_numpy()[idx]], axis=1)
     if color_by == "age":
         fig.add_trace(go.Scattergl(x=xy[idx, 0], y=xy[idx, 1], mode="markers", customdata=cd, hovertemplate=hover,
-                                   marker=dict(size=3.5, color=df.age_mid.to_numpy()[idx], colorscale="Viridis",
+                                   marker=dict(size=size, opacity=opacity, color=df.age_mid.to_numpy()[idx], colorscale="Viridis",
                                                colorbar=dict(title="age", thickness=10, len=0.6)), showlegend=False))
     elif color_by in ("flips_a", "flips_b"):
         col = "model_a_flips_hba1c_elevation" if color_by == "flips_a" else "model_b_flips_hba1c_elevation"
         v = df[col].astype(float).to_numpy()[idx]
         fig.add_trace(go.Scattergl(x=xy[idx, 0], y=xy[idx, 1], mode="markers", customdata=cd, hovertemplate=hover,
-                                   marker=dict(size=3.5, color=np.nan_to_num(v, nan=-1), cmin=0, cmax=10,
+                                   marker=dict(size=size, opacity=opacity, color=np.nan_to_num(v, nan=-1), cmin=0, cmax=10,
                                                colorscale=[[0, "#F1F3F5"], [0.5, "#F4A261"], [1, "#9D0208"]],
                                                colorbar=dict(title="neighbours<br>replaced", thickness=10, len=0.6)),
                                    showlegend=False))
@@ -75,7 +75,7 @@ def map_figure(d: DashboardData, space: str, color_by: str, group: str, row: int
             pal = {"both correct": NAVY, "only A correct": CA, "only B correct": CB, "both wrong": "#DEE2E6"}
         labs = lab.to_numpy()[idx]
         fig.add_trace(go.Scattergl(x=xy[idx, 0], y=xy[idx, 1], mode="markers", customdata=cd, hovertemplate=hover,
-                                   marker=dict(size=3.5, color=[pal[v] for v in labs]), showlegend=False))
+                                   marker=dict(size=size, opacity=opacity, color=[pal[v] for v in labs]), showlegend=False))
         for k, c in pal.items():                             # legend entries only
             fig.add_trace(go.Scattergl(x=[None], y=[None], mode="markers", marker=dict(size=9, color=c), name=k))
     if row is not None:
@@ -97,12 +97,12 @@ def map_figure(d: DashboardData, space: str, color_by: str, group: str, row: int
                                        marker=dict(size=11, color=NAVY, symbol="x-thin-open", line=dict(width=2.5)),
                                        hoverinfo="skip"))
     n = int(mask.sum())
-    fig.update_layout(**{**BASE, "margin": dict(l=8, r=8, t=36, b=8)}, height=560, dragmode="pan",
+    fig.update_layout(**{**BASE, "margin": dict(l=8, r=8, t=36, b=8)}, height=720, dragmode="pan",
                       title=dict(text=f"{space} · {COLOR_BY[color_by]} · {GROUPS[group]} ({n:,} stays)",
                                  font=dict(size=13)),
                       legend=dict(orientation="h", y=-0.02, font=dict(size=10.5)),
-                      xaxis=dict(visible=False), yaxis=dict(visible=False, scaleanchor="x"),
-                      uirevision=space)
+                      xaxis=dict(visible=False), yaxis=dict(visible=False),  # UMAP axes have no units: fill the panel
+                      uirevision=space, hoverdistance=6)
     return fig
 
 

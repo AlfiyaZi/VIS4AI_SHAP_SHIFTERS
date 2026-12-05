@@ -22,6 +22,7 @@ Run order (Python 3.11 with `torch`, `transformers`, `scikit-learn`, `umap-learn
 | `scripts/11_lime.py` | LIME for text (words incl. template), fidelity and stability checks | `figures/fig_lime_B.png` |
 | `scripts/12_finetune.py` | Fine-tunes a copy (Model B') on the next pathway, measures every checkpoint (~1 h on CPU; `--plot-only` re-draws) | `figures/fig_finetune_B.png` |
 | `scripts/13_finetune_projection.py` | UMAP of the evaluation stays per checkpoint | `figures/fig_finetune_projection_B.png` |
+| `scripts/19_neurons.py` | Neuron level: share of each neuron in the similarity (per layer), neuron × field selectivity (η²), ablation of the dominant neurons (~5 min) | `figures/fig_neurons_B.png`, `outputs/neurons_*_B.csv` |
 
 ## Model A vs Model B (`pairB_phase2_modelA_vs_B.ipynb`)
 

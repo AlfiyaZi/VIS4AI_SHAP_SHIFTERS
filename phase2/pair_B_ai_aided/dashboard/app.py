@@ -62,14 +62,21 @@ header = html.Div(style={**CARD, "borderTop": "4px solid #1D3557", "display": "f
     ])])
 
 controls = html.Div(style=BAR, children=[
-    html.Span("Space"), dcc.Dropdown(id="space", options=list(data.maps), value="Model A (Phase I map)", clearable=False,
-                                     style={"width": "210px"}),
+    html.Span("Space"), dcc.Dropdown(id="space", options=list(data.maps), value="Model A", clearable=False,
+                                     style={"width": "250px"}),
     html.Span("Colour"), dcc.Dropdown(id="color", options=[{"label": v, "value": k} for k, v in F.COLOR_BY.items()],
                                       value="pathway", clearable=False, style={"width": "210px"}),
     html.Span("Group"), dcc.Dropdown(id="group", options=[{"label": v, "value": k} for k, v in GROUPS.items()],
                                      value="all", clearable=False, style={"width": "290px"}),
     dcc.Input(id="stay-id", type="number", placeholder="encounter id", debounce=True, style={"width": "120px"}),
     html.Button("Random stay from group", id="btn-random", n_clicks=0, style=BTN),
+    html.Div(style={"display": "flex", "alignItems": "center", "gap": "6px", "width": "100%"}, children=[
+        html.Span("Dot size"), html.Div(dcc.Slider(id="dot-size", min=1, max=6, step=0.5, value=2.5,
+                                                   marks={1: "1", 2.5: "2.5", 4: "4", 6: "6"}), style={"width": "220px"}),
+        html.Span("Opacity"), html.Div(dcc.Slider(id="dot-opacity", min=0.2, max=1, step=0.1, value=0.75,
+                                                  marks={0.2: "0.2", 0.6: "0.6", 1: "1"}), style={"width": "200px"}),
+        html.Span("Scroll to zoom, drag to pan, double-click to reset.", style={"color": "#6C757D"}),
+    ]),
 ])
 
 whatif_controls = html.Div(style={**BAR, "alignItems": "flex-start"}, children=[
@@ -87,7 +94,7 @@ app.layout = html.Div(style={"backgroundColor": "#F1F3F5", "padding": "14px 18px
         card("1", "Map: the stays as each model sees them",
              "Each dot is a stay (UMAP, cosine). Switch between Model A and Model B (layers 0, 6, 12). Click a stay to "
              "select it: ★ = selected, ○ = its Model A neighbours, ◇ = its Model B neighbours.",
-             controls, dcc.Graph(id="map", config=CLEAN)),
+             controls, dcc.Graph(id="map", config={**CLEAN, "scrollZoom": True})),
         card("2", "The selected stay",
              "Its record (= Model A's input; Model B reads the same fields as one sentence) and the vote of its neighbours.",
              html.Div(id="record"), dcc.Graph(id="vote", config=CLEAN)),
@@ -152,9 +159,10 @@ def select_row(click, _n, stay_id, group, current):
 
 
 @app.callback(Output("map", "figure"), Input("space", "value"), Input("color", "value"), Input("group", "value"),
-              Input("store-row", "data"), Input("store-whatif", "data"))
-def update_map(space, color, group, row, whatif):
-    return F.map_figure(data, space, color, group, row, whatif)
+              Input("store-row", "data"), Input("store-whatif", "data"), Input("dot-size", "value"),
+              Input("dot-opacity", "value"))
+def update_map(space, color, group, row, whatif, size, opacity):
+    return F.map_figure(data, space, color, group, row, whatif, size, opacity)
 
 
 @app.callback(Output("record", "children"), Output("match", "figure"), Output("decomp", "figure"),

@@ -18,13 +18,14 @@ See [../docs/baseline_review.md](../docs/baseline_review.md) for details.
 
 ## Research questions
 
-| # | Question | Pattern type (Lab 02) | Visualization | In-depth follow-up |
+The four questions of the Phase I presentation (team README). The earlier draft numbering RQ1–RQ5 maps as shown.
+
+| # | Question | Earlier RQ | Pattern type (Lab 02) | Main visualizations |
 |---|---|---|---|---|
-| 1 | Do neighbors share the patient's next-admission pathway, and where in patient space does this fail? | Errors | Input-feature UMAP colored by agreement, A vs. B side by side; confusion matrices reordered by error similarity for A, B and baseline | Select the failing region and compare its features with successful patients (small multiples). What distinguishes it? Does it have sub-groups? |
-| 2 | Is the model confidently wrong? | Confidence | Agreement vs. correct / incorrect, per pathway | Which patients get a confident but wrong vote, and what do they share? |
-| 3 | Are neighbors chosen by demographics rather than clinical state? | Bias | Share of same-sex / same-race neighbors vs. the share expected by chance, per group | Does it differ between A and B? Is one group systematically worse matched? |
-| 4 | How sensitive are neighbors to edits of the same record? | Perturbations, counterfactuals | Neighbor-flip distributions for clinical edits (HbA1c, medications) vs. demographic edits (sex, age, race); for Model B also a reworded template with identical content | If Model B flips on sex or wording but not on HbA1c, that is the key finding to explain in Phase II. |
-| 5 | *(optional)* Does the rare Eye/Neuro pathway fail? | Training data as hypothesis source | RQ 1–2 restricted to rare vs. common pathways | Hypothesis H2 of the proposal |
+| Q1 | What makes two patients similar? | RQ3 | Bias | Share of neighbours with the same value per field vs. random neighbours, A vs. B |
+| Q2 | What happens when we change the inputs? | RQ4 | Perturbations, counterfactuals | Neighbour-flip distributions for sex, age and HbA1c edits; fragile stays in the input UMAP |
+| Q3 | Can we trust neighbour consensus? | RQ2 | Confidence | Vote share vs. correct / incorrect; distance gap vs. accuracy |
+| Q4 | Do different neighbours lead to different predictions? | RQ1, RQ5 | Errors | Confusion matrices vs. majority baseline; A vs. B disagreement; same-pathway neighbours per pathway, incl. the rare ones |
 
 Rules: every finding cites a figure or number the notebook actually produces; show the data behind each pattern; put the explanation on the figure; answer every question, including negative results.
 

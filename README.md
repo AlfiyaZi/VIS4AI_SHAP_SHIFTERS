@@ -17,13 +17,16 @@ Team **SHAP Shifters**, AI and Visualization Lab WS26 (JKU Linz, Visual Data Sci
 
 ## Research Questions
 
-**Phase I – How do the models behave?** (Black box closed)
-1. Do retrieved neighbors share the query patient's later complication pathway, and where in patient space does retrieval fail?
-2. Are neighbors chosen by demographic shortcuts (sex, age) rather than clinical state?
-3. How sensitive are neighbors to small clinical vs. demographic edits (counterfactual neighbor flips)?
+The same four questions as in the Phase I presentation, answered from the outside in Phase I and from the inside in Phase II.
 
-**Phase II – What did the models learn?** (Black box open)
-- To be refined after the midpoint, investigating representations, attention patterns, and latent feature attribution.
+| # | Question | Phase I – how do the models behave? (black box closed) | Phase II – what did the models learn? (black box open) |
+|---|---|---|---|
+| **Q1** | **What makes two patients similar?** | Which input fields the 10 neighbours share with the patient, compared with random patients. Model A matches sex about as strongly as clinical fields; Model B matches administrative fields (specialty, payer, admission source) most strongly; neither matches race. | Which fields shape each model's space: exact per-field decomposition (A), field-level Shapley values, variance share, neuron-level selectivity (B). |
+| **Q2** | **What happens when we change the inputs?** | Neighbours replaced after one edit (sex swap, age +20 y, HbA1c to ">8"). Each model has one dominant edit (sex for A, HbA1c for B); for about two thirds of stays the whole neighbourhood is replaced; the prediction changes for 13–21 %. | How far an edit moves a stay compared with the distance to its 10th neighbour, and why crowded stays (emergency + unknown specialty) are fragile. |
+| **Q3** | **Can we trust neighbour consensus?** | Vote share vs. correctness: even 10/10 votes can be wrong; for Model B the distance gap signals stability, not confidence. | Whether the representations carry the outcome at all (probes per layer, classifiers as reference, fine-tuning). |
+| **Q4** | **Do different neighbours lead to different predictions?** | Both models 63.0 % accuracy vs. 66.4 % majority baseline, 0 % recall for Kidney and Eye/Neuro; the models disagree on ~20 % of stays. Retrieved neighbours share the patient's later pathway barely more often than random patients (+0.01); for Eye/Neuro, Model A finds same-pathway neighbours above chance (0.42 vs. 0.17 of 10). | Model A vs. Model B side by side: neighbour overlap, agreement groups, where the majority vote loses the signal. |
+
+Details and figures: Phase I [Pair A](phase1/pair_A_ai_aided/), [Pair B](phase1/pair_B_human_only/); Phase II [Pair A](phase2/pair_A_human_only/), [Pair B](phase2/pair_B_ai_aided/).
 
 ---
 

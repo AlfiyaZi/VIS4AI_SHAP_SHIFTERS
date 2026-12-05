@@ -132,11 +132,12 @@ def load() -> DashboardData:
     xa = l2n(ma.encode(values))
     xb = l2n(np.asarray(np.load(CACHE / "phase2_model_b_layers.npy", mmap_mode="r")[:, -1, :], dtype=np.float32))
 
-    maps = {"Model A (Phase I map)": df[["umap_x", "umap_y"]].to_numpy()}
     ub = pd.read_parquet(OUT / "dashboard_umap_B.parquet")
     assert (ub["encounter_id"].to_numpy() == df["encounter_id"].to_numpy()).all()
+    maps = {"Model A": ub[["A_x", "A_y"]].to_numpy()}
     for layer in (12, 6, 0):
         maps[f"Model B, layer {layer}"] = ub[[f"L{layer}_x", f"L{layer}_y"]].to_numpy()
+    maps["Model A (Phase I map, denser)"] = df[["umap_x", "umap_y"]].to_numpy()
 
     # per-field weights from the notebooks' outputs
     w = {}

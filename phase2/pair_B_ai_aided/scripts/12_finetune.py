@@ -9,7 +9,7 @@ Setup
   * patients split 80 / 20 (no patient in both); training uses only train patients
   * same input text and same mean pooling as Model B, plus a linear head (4 pathways),
     class-weighted cross-entropy (weights ~ 1/sqrt(frequency), so rare pathways are not ignored)
-  * 1 epoch, AdamW lr 2e-5, batch 32, CPU
+  * defaults: 1 epoch, AdamW lr 2e-5, batch 32, CPU (run 2: --epochs 2 --lr 3e-5 --head-lr 1e-3 --class-weight balanced --tag bal)
   * checkpoint 0 = Model B itself (no training)
 At every checkpoint, on a fixed evaluation set (4,800 index stays of train patients + 1,200 query stays
 of test patients), the SAME measurements as for Model B:
@@ -17,7 +17,7 @@ of test patients), the SAME measurements as for Model B:
   random-pair cosine (the "cone"); variance share of outcome / specialty / admission source;
   HbA1c edit shift / neighbourhood radius for 300 test stays.
 
-Writes (gitignored) outputs/finetune_metrics.csv, shared/data_cache/ft_emb_step{N}.npy and
+Writes (gitignored) outputs/finetune_metrics{_tag}.csv, shared/data_cache/ft_emb{_tag}_step{N}.npy and
 figures/fig_finetune_B.png.
 """
 import argparse
@@ -37,8 +37,14 @@ p.add_argument("--epochs", type=float, default=1.0)
 p.add_argument("--batch", type=int, default=32)
 p.add_argument("--lr", type=float, default=2e-5)
 p.add_argument("--eval-every", type=int, default=75)
+p.add_argument("--head-lr", type=float, default=None, help="learning rate of the linear head (default: same as --lr)")
+p.add_argument("--class-weight", choices=["sqrt", "balanced"], default="sqrt",
+               help="sqrt: weights ~ 1/sqrt(frequency) (run 1); balanced: ~ 1/frequency (like sklearn's 'balanced')")
+p.add_argument("--tag", default="", help="suffix for all outputs, so a second run does not overwrite the first")
 p.add_argument("--plot-only", action="store_true", help="re-draw the figure from outputs/finetune_metrics.csv")
 args = p.parse_args()
+SFX = f"_{args.tag}" if args.tag else ""
+METRICS = OUT / f"finetune_metrics{SFX}.csv"
 apply_style()
 torch.manual_seed(0)
 torch.set_num_threads(max(1, torch.get_num_threads()))
@@ -65,9 +71,11 @@ tok = AutoTokenizer.from_pretrained(MODEL_NAME)
 bert = AutoModel.from_pretrained(MODEL_NAME)
 head = nn.Linear(bert.config.hidden_size, len(PATHWAY_ORDER))
 freq = np.bincount(yi[train_idx], minlength=len(PATHWAY_ORDER)) / len(train_idx)
-w = torch.tensor(1 / np.sqrt(freq), dtype=torch.float32); w = w / w.mean()
+w = torch.tensor(1 / (np.sqrt(freq) if args.class_weight == "sqrt" else freq), dtype=torch.float32); w = w / w.mean()
+print("class weights:", dict(zip(PATHWAY_ORDER, w.numpy().round(2))))
 loss_fn = nn.CrossEntropyLoss(weight=w)
-opt = torch.optim.AdamW(list(bert.parameters()) + list(head.parameters()), lr=args.lr, weight_decay=0.01)
+opt = torch.optim.AdamW([{"params": bert.parameters(), "lr": args.lr},
+                         {"params": head.parameters(), "lr": args.head_lr or args.lr}], weight_decay=0.01)
 
 
 def pool(batch_texts):
@@ -103,7 +111,7 @@ def variance_share(x, labels):
 def evaluate(step):
     t0 = time.time()
     emb = embed(np.concatenate([eval_index, eval_query]))
-    np.save(CACHE / f"ft_emb_step{step}.npy", emb.astype(np.float16))
+    np.save(CACHE / f"ft_emb{SFX}_step{step}.npy", emb.astype(np.float16))
     ix, qx = l2n(emb[:len(eval_index)]), l2n(emb[len(eval_index):])
     d = 1 - qx @ ix.T
     nb = np.argsort(d, axis=1)[:, :K]
@@ -158,12 +166,12 @@ for step in range(1, n_steps + 1):
         print(f"step {step}/{n_steps} loss {loss.item():.3f} ({(time.time() - t0) / step:.2f}s/step)", flush=True)
     if step % args.eval_every == 0 or step == n_steps:
         rows.append(evaluate(step))
-        pd.DataFrame(rows).to_csv(OUT / "finetune_metrics.csv", index=False)
+        pd.DataFrame(rows).to_csv(METRICS, index=False)
 if args.plot_only:
-    res = pd.read_csv(OUT / "finetune_metrics.csv")
+    res = pd.read_csv(METRICS)
 else:
     res = pd.DataFrame(rows)
-    res.to_csv(OUT / "finetune_metrics.csv", index=False)
+    res.to_csv(METRICS, index=False)
 
 # ---- figure ---------------------------------------------------------------------------------
 fig, axes = plt.subplots(1, 4, figsize=(18, 4))
@@ -193,5 +201,5 @@ for a in axes:
     a.set_xlabel("training step (0 = Model B)")
 fig.suptitle("Fine-tuning Bio_ClinicalBERT on the next pathway: what changes inside, checkpoint by checkpoint", x=0.01, ha="left")
 plt.tight_layout()
-fig.savefig(FIG / "fig_finetune_B.png", dpi=150, bbox_inches="tight")
-print("saved", FIG / "fig_finetune_B.png")
+fig.savefig(FIG / f"fig_finetune_B{SFX}.png", dpi=150, bbox_inches="tight")
+print("saved", FIG / f"fig_finetune_B{SFX}.png")
