@@ -22,14 +22,14 @@ Scripts are run from the repo root, e.g. `python phase1/pair_B_human_only/script
 
 ## Research Questions
 
-Team RQs: [`phase1/README.md`](../README.md).
+Team questions: [`README.md`](../../README.md#research-questions) (the four questions of the Phase I presentation).
 
-| RQ | Pair B's part | Notebook section |
+| Question | Pair B's part | Notebook section |
 |---|---|---|
-| RQ1 / RQ5 | Why rare pathways are never predicted | 6 |
-| RQ2 | Distance gap = stability, not confidence | 3 |
-| RQ3 | What each model matches on (lift over random) | 1 |
-| RQ4 | Neighbours replaced per stay after one edit; who is fragile; does the prediction change | 2–5 |
+| Q1 What makes two patients similar? (RQ3) | What each model matches on, lift over random neighbours; the outcome row answers whether neighbours share the patient's later pathway (+0.01 over random) | 1 |
+| Q2 What happens when we change the inputs? (RQ4) | Neighbours replaced per stay after one edit; who is fragile; does the prediction change | 2–5 |
+| Q3 Can we trust neighbour consensus? (RQ2) | Distance gap = stability, not confidence | 3 |
+| Q4 Do different neighbours lead to different predictions? (RQ1 / RQ5) | Why rare pathways are never predicted: same-pathway neighbours per stay vs. random | 6 |
 
 ## Our Angle
 
