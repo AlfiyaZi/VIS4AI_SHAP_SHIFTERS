@@ -4,7 +4,7 @@ Team **SHAP Shifters**, AI and Visualization Lab WS26 (JKU Linz, Visual Data Sci
 
 ## Task and Models
 
-**Task:** Patient-similarity retrieval for clinical-trial cohort matching. Given a diabetes encounter, a $k$-nearest-neighbour model ($k = 10$) returns the most similar patients. A neighbour set is considered clinically congruent when it shares the patient's later complication pathway (*Kidney / Renal*, *Cardiovascular*, *Eye / Neurological*, or *Uncomplicated / Other*).
+**Task:** Patient-similarity retrieval for clinical-trial cohort matching. Given a diabetes encounter, a $k$-nearest-neighbor model ($k = 10$) returns the most similar patients. A neighbor set is considered clinically congruent when it shares the patient's later complication pathway (*Kidney / Renal*, *Cardiovascular*, *Eye / Neurological*, or *Uncomplicated / Other*).
 
 | Model | Representation | Description |
 |---|---|---|
@@ -17,12 +17,16 @@ Team **SHAP Shifters**, AI and Visualization Lab WS26 (JKU Linz, Visual Data Sci
 
 ## Research Questions
 
-Across **Phase I (How do the models behave? — black box closed)** and **Phase II (What did the models learn? — black box open)**, our investigation answers four core questions:
+The same four questions as in the Phase I presentation, answered from the outside in Phase I and from the inside in Phase II.
 
-1. **Q1: What Makes Two Patients Similar?** — Which demographic, clinical, and administrative features drive 10-NN similarity in Phase I, and how are stays organized inside Model A (127-D tabular features) and Model B (768-D embeddings) in Phase II?
-2. **Q2: What Happens When We Change The Inputs?** — How do neighbour sets and internal representations shift under controlled edits (`sex_swap`, `age_shift`, `A1C` changes, specialty/payer edits) and token-level attributions?
-3. **Q3: Can We Trust Neighbour Consensus?** — When does 10-NN vote agreement reflect real accuracy, why does consensus fail on rare complication pathways (*Kidney / Renal*, *Eye / Neurological*), and can a linear probe recover that signal?
-4. **Q4: Do Different Neighbours Lead to Different Predictions?** — Why do Model A and Model B share only 22.4% of retrieved neighbours on average while still predicting the same next pathway on most encounters?
+| # | Question | Phase I – how do the models behave? (black box closed) | Phase II – what did the models learn? (black box open) |
+|---|---|---|---|
+| **Q1** | **What makes two patients similar?** | Which input fields the 10 neighbours share with the patient, compared with random patients. Model A matches sex about as strongly as clinical fields; Model B matches administrative fields (specialty, payer, admission source) most strongly; neither matches race. | Which fields shape each model's space: exact per-field decomposition (A), field-level Shapley values, variance share, neuron-level selectivity (B). |
+| **Q2** | **What happens when we change the inputs?** | Neighbours replaced after one edit (sex swap, age +20 y, HbA1c to ">8"). Each model has one dominant edit (sex for A, HbA1c for B); for about two thirds of stays the whole neighbourhood is replaced; the prediction changes for 13–21 %. | How far an edit moves a stay compared with the distance to its 10th neighbour, and why crowded stays (emergency + unknown specialty) are fragile. |
+| **Q3** | **Can we trust neighbour consensus?** | Vote share vs. correctness: even 10/10 votes can be wrong; for Model B the distance gap signals stability, not confidence. | Whether the representations carry the outcome at all (probes per layer, classifiers as reference, fine-tuning). |
+| **Q4** | **Do different neighbours lead to different predictions?** | Both models 63.0 % accuracy vs. 66.4 % majority baseline, 0 % recall for Kidney and Eye/Neuro; the models disagree on ~20 % of stays. Retrieved neighbours share the patient's later pathway barely more often than random patients (+0.01); for Eye/Neuro, Model A finds same-pathway neighbours above chance (0.42 vs. 0.17 of 10). | Model A vs. Model B side by side: neighbour overlap, agreement groups, where the majority vote loses the signal. |
+
+Details and figures: Phase I [Pair A](phase1/pair_A_ai_aided/), [Pair B](phase1/pair_B_human_only/); Phase II [Pair A](phase2/pair_A_human_only/), [Pair B](phase2/pair_B_ai_aided/).
 
 ---
 
